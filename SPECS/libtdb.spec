@@ -6,7 +6,7 @@
 
 Name: libtdb
 Version: 1.2.12
-Release: 1%{?dist}
+Release: 3%{?dist}
 Group: System Environment/Daemons
 Summary: The tdb library
 License: LGPLv3+
@@ -109,6 +109,12 @@ rm -rf $RPM_BUILD_ROOT
 %postun -n python-tdb -p /sbin/ldconfig
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.2.12-3
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 1.2.12-2
+- Mass rebuild 2013-12-27
+
 * Tue Jun 04 2013 Jakub Hrozek <jhrozek@redhat.com> - 1.2.12-1
 - New upstream release 1.2.12
 
