@@ -5,8 +5,8 @@
 %{!?python_version: %global python_version %(%{__python} -c "from distutils.sysconfig import get_python_version; print(get_python_version())")}
 
 Name: libtdb
-Version: 1.2.12
-Release: 3%{?dist}
+Version: 1.3.0
+Release: 1%{?dist}
 Group: System Environment/Daemons
 Summary: The tdb library
 License: LGPLv3+
@@ -22,6 +22,7 @@ BuildRequires: python-devel
 Provides: bundled(libreplace)
 
 # Patches
+Patch0001:  0001-tdb-include-include-stdbool.h-in-tdb.h.patch
 
 %description
 A library that implements a trivial database.
@@ -53,6 +54,7 @@ Python bindings for libtdb
 
 %prep
 %setup -q -n tdb-%{version}
+%patch0001 -p1 -b .stdbool
 
 %build
 %configure --disable-rpath \
@@ -109,6 +111,9 @@ rm -rf $RPM_BUILD_ROOT
 %postun -n python-tdb -p /sbin/ldconfig
 
 %changelog
+* Thu Sep  4 2014 Jakub Hrozek <jhrozek@redhat.com> - 1.3.0-1
+- Resolves: rhbz#1133915 - Rebase libtdb to version 1.3.0 or newer
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 1.2.12-3
 - Mass rebuild 2014-01-24
 
