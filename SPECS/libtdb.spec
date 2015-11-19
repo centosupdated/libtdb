@@ -5,8 +5,8 @@
 %{!?python_version: %global python_version %(%{__python} -c "from distutils.sysconfig import get_python_version; print(get_python_version())")}
 
 Name: libtdb
-Version: 1.3.0
-Release: 1%{?dist}
+Version: 1.3.6
+Release: 2%{?dist}
 Group: System Environment/Daemons
 Summary: The tdb library
 License: LGPLv3+
@@ -22,7 +22,7 @@ BuildRequires: python-devel
 Provides: bundled(libreplace)
 
 # Patches
-Patch0001:  0001-tdb-include-include-stdbool.h-in-tdb.h.patch
+Patch0001:      tbd-deadlock.patch
 
 %description
 A library that implements a trivial database.
@@ -54,7 +54,7 @@ Python bindings for libtdb
 
 %prep
 %setup -q -n tdb-%{version}
-%patch0001 -p1 -b .stdbool
+%patch0001 -p3
 
 %build
 %configure --disable-rpath \
@@ -111,6 +111,16 @@ rm -rf $RPM_BUILD_ROOT
 %postun -n python-tdb -p /sbin/ldconfig
 
 %changelog
+* Wed Aug 19 2015 Jakub Hrozek <jhrozek@redhat.com> - 1.3.6-2
+- Resolves: rhbz#1241015 - tdb deadlocks if you acquire allrecord_lock
+                           and start two traverses
+
+* Sun Jun 14 2015 Jakub Hrozek <jhrozek@redhat.com> - 1.3.6-1
+- Resolves: rhbz#1226048 - Rebase libtdb to at least 1.3.4 in RHEL-7.2
+
+* Wed Jun  3 2015 Jakub Hrozek <jhrozek@redhat.com> - 1.3.5-1
+- Resolves: rhbz#1226048 - Rebase libtdb to at least 1.3.4 in RHEL-7.2
+
 * Thu Sep  4 2014 Jakub Hrozek <jhrozek@redhat.com> - 1.3.0-1
 - Resolves: rhbz#1133915 - Rebase libtdb to version 1.3.0 or newer
 
