@@ -1,12 +1,6 @@
-%if 0%{?fedora} || 0%{?rhel} > 7
-%global with_python3 1
-%else
-%global with_python3 0
-%endif
-
 Name: libtdb
-Version: 1.3.16
-Release: 3%{?dist}
+Version: 1.3.18
+Release: 2%{?dist}
 Summary: The tdb library
 License: LGPLv3+
 URL: http://tdb.samba.org/
@@ -15,15 +9,14 @@ Source: http://samba.org/ftp/tdb/tdb-%{version}.tar.gz
 BuildRequires: gcc
 BuildRequires: libxslt
 BuildRequires: docbook-style-xsl
-BuildRequires: python2-devel
-%if 0%{?with_python3}
 BuildRequires: python3-devel
-%endif
+
+Obsoletes: python2-tdb < %{version}-%{release}
+Obsoletes: python2-tdb-debuginfo < %{version}-%{release}
 
 Provides: bundled(libreplace)
 
 # Patches
-Patch0001:  fstack_flags.patch
 
 %description
 A library that implements a trivial database.
@@ -43,15 +36,6 @@ Requires: libtdb = %{version}-%{release}
 %description -n tdb-tools
 Tools to manage Tdb files
 
-%package -n python2-tdb
-Summary: Python bindings for the Tdb library
-Requires: libtdb = %{version}-%{release}
-%{?python_provide:%python_provide python2-tdb}
-
-%description -n python2-tdb
-Python bindings for libtdb
-
-%if 0%{?with_python3}
 %package -n python3-tdb
 Summary: Python3 bindings for the Tdb library
 Requires: libtdb = %{version}-%{release}
@@ -59,43 +43,21 @@ Requires: libtdb = %{version}-%{release}
 
 %description -n python3-tdb
 Python3 bindings for libtdb
-%endif
 
 %prep
 %autosetup -n tdb-%{version} -p1
 
 %build
-%if 0%{?with_python3}
-PY3_CONFIG_FLAGS=--extra-python=%{__python3}
-%else
-PY3_CONFIG_FLAGS=""
-%endif
-
-# https://bugzilla.redhat.com/show_bug.cgi?id=1597319 - libtdb uses Python2
-# to build
-pathfix.py -n -p -i %{__python2} buildtools/bin/waf
-export RHEL_ALLOW_PYTHON2_FOR_BUILD=1
-export PYTHON=%{__python2}
-
 %configure --disable-rpath \
            --bundled-libraries=NONE \
-           --builtin-libraries=replace \
-           $PY3_CONFIG_FLAGS
+           --builtin-libraries=replace
 
 make %{?_smp_mflags} V=1
 
 %check
-# https://bugzilla.redhat.com/show_bug.cgi?id=1597319 - libtdb uses Python2
-# to build
-export RHEL_ALLOW_PYTHON2_FOR_BUILD=1
-
 make %{?_smp_mflags} check
 
 %install
-# https://bugzilla.redhat.com/show_bug.cgi?id=1597319 - libtdb uses Python2
-# to build
-export RHEL_ALLOW_PYTHON2_FOR_BUILD=1
-
 make install DESTDIR=$RPM_BUILD_ROOT
 
 # Shared libraries need to be marked executable for
@@ -123,32 +85,29 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/libtdb.a
 %{_mandir}/man8/tdbtool.8*
 %{_mandir}/man8/tdbrestore.8*
 
-%files -n python2-tdb
-%{python2_sitearch}/tdb.so
-%{python2_sitearch}/_tdb_text.py*
-
-%if 0%{?with_python3}
 %files -n python3-tdb
 %{python3_sitearch}/__pycache__/_tdb_text.cpython*.py[co]
 %{python3_sitearch}/tdb.cpython*.so
 %{python3_sitearch}/_tdb_text.py
-%endif
 
 %post -p /sbin/ldconfig
 
 %postun -p /sbin/ldconfig
 
-%post -n python2-tdb -p /sbin/ldconfig
-
-%postun -n python2-tdb -p /sbin/ldconfig
-
-%if 0%{?with_python3}
 %post -n python3-tdb -p /sbin/ldconfig
 
 %postun -n python3-tdb -p /sbin/ldconfig
-%endif
 
 %changelog
+* Tue Apr 30 2019 Jakub Hrozek <jhrozek@redhat.com> - 1.3.18.2
+- Obsolete the python2 packages on upgrade
+- Resolves: rhbz#1567138 - libtdb: Drop Python 2 subpackage from RHEL 8
+
+* Wed Apr 24 2019 Jakub Hrozek <jhrozek@redhat.com> - 1.3.18.1
+- Resolves: rhbz#1684579 - Rebase libtdb to version 1.3.18 for Samba
+- Resolves: rhbz#1597319 - libtdb uses Python 2 to build
+- Resolves: rhbz#1567138 - libtdb: Drop Python 2 subpackage from RHEL 8
+
 * Thu Sep 20 2018 Jakub Hrozek <jhrozek@redhat.com> - 1.3.16-3
 - Resolves: rhbz#1624137 - Review annocheck distro flag failures in libtdb
 
