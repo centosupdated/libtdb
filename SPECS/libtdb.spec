@@ -1,5 +1,5 @@
 Name: libtdb
-Version: 1.3.18
+Version: 1.4.2
 Release: 2%{?dist}
 Summary: The tdb library
 License: LGPLv3+
@@ -99,6 +99,10 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/libtdb.a
 %postun -n python3-tdb -p /sbin/ldconfig
 
 %changelog
+* Tue Nov 26 2019 Isaac Boukris <iboukris@redhat.com> - 1.4.2-2
+- Resolves: rhbz#1754420 - Rebase libtdb 1.4.2 for samba
+- Related: rhbz#1754420 - Fix sssd tests (tdb)
+
 * Tue Apr 30 2019 Jakub Hrozek <jhrozek@redhat.com> - 1.3.18.2
 - Obsolete the python2 packages on upgrade
 - Resolves: rhbz#1567138 - libtdb: Drop Python 2 subpackage from RHEL 8
