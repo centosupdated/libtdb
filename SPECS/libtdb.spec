@@ -1,6 +1,6 @@
 Name: libtdb
-Version: 1.4.2
-Release: 2%{?dist}
+Version: 1.4.3
+Release: 1%{?dist}
 Summary: The tdb library
 License: LGPLv3+
 URL: http://tdb.samba.org/
@@ -99,6 +99,9 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/libtdb.a
 %postun -n python3-tdb -p /sbin/ldconfig
 
 %changelog
+* Tue Jun 2 2020 Isaac Boukris <iboukris@redhat.com> - 1.4.3-1
+- Resolves: rhbz#1817565 - Rebase libtdb 1.4.3 for samba
+
 * Tue Nov 26 2019 Isaac Boukris <iboukris@redhat.com> - 1.4.2-2
 - Resolves: rhbz#1754420 - Rebase libtdb 1.4.2 for samba
 - Related: rhbz#1754420 - Fix sssd tests (tdb)
