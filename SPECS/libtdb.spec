@@ -1,22 +1,33 @@
+%if 0%{?fedora} || 0%{?rhel} > 7
+%global with_python3 1
+%endif
+
 Name: libtdb
-Version: 1.4.3
+Version: 1.4.4
 Release: 1%{?dist}
 Summary: The tdb library
 License: LGPLv3+
 URL: http://tdb.samba.org/
-Source: http://samba.org/ftp/tdb/tdb-%{version}.tar.gz
-
-BuildRequires: gcc
-BuildRequires: libxslt
-BuildRequires: docbook-style-xsl
-BuildRequires: python3-devel
-
-Obsoletes: python2-tdb < %{version}-%{release}
-Obsoletes: python2-tdb-debuginfo < %{version}-%{release}
-
-Provides: bundled(libreplace)
+Source0: http://samba.org/ftp/tdb/tdb-%{version}.tar.gz
+Source1: http://samba.org/ftp/tdb/tdb-%{version}.tar.asc
+# gpg2 --no-default-keyring --keyring ./tdb.keyring --recv-keys 9147A339719518EE9011BCB54793916113084025
+Source2: tdb.keyring
 
 # Patches
+Patch0001: 0003-wafsamba-Fix-few-SyntaxWarnings-caused-by-regular-ex.patch
+Patch0002: libtdb-revert-breaking-tdb.h.patch
+
+BuildRequires: make
+BuildRequires: gcc
+BuildRequires: gnupg2
+BuildRequires: libxslt
+BuildRequires: docbook-style-xsl
+%if 0%{?with_python3}
+BuildRequires: python3-devel
+%endif
+
+Provides: bundled(libreplace)
+Obsoletes: python2-tdb < 1.4.2-1
 
 %description
 A library that implements a trivial database.
@@ -24,7 +35,6 @@ A library that implements a trivial database.
 %package devel
 Summary: Header files need to link the Tdb library
 Requires: libtdb = %{version}-%{release}
-Requires: pkgconfig
 
 %description devel
 Header files needed to develop programs that link against the Tdb library.
@@ -36,6 +46,7 @@ Requires: libtdb = %{version}-%{release}
 %description -n tdb-tools
 Tools to manage Tdb files
 
+%if 0%{?with_python3}
 %package -n python3-tdb
 Summary: Python3 bindings for the Tdb library
 Requires: libtdb = %{version}-%{release}
@@ -43,28 +54,24 @@ Requires: libtdb = %{version}-%{release}
 
 %description -n python3-tdb
 Python3 bindings for libtdb
+%endif
 
 %prep
 %autosetup -n tdb-%{version} -p1
 
 %build
+zcat %{SOURCE0} | gpgv2 --quiet --keyring %{SOURCE2} %{SOURCE1} -
 %configure --disable-rpath \
            --bundled-libraries=NONE \
            --builtin-libraries=replace
 
-make %{?_smp_mflags} V=1
+%make_build
 
 %check
-make %{?_smp_mflags} check
+%make_build check
 
 %install
 make install DESTDIR=$RPM_BUILD_ROOT
-
-# Shared libraries need to be marked executable for
-# rpmbuild to strip them and include them in debuginfo
-find $RPM_BUILD_ROOT -name "*.so*" -exec chmod -c +x {} \;
-
-rm -f $RPM_BUILD_ROOT%{_libdir}/libtdb.a
 
 %files
 %{_libdir}/libtdb.so.*
@@ -85,20 +92,19 @@ rm -f $RPM_BUILD_ROOT%{_libdir}/libtdb.a
 %{_mandir}/man8/tdbtool.8*
 %{_mandir}/man8/tdbrestore.8*
 
+%if 0%{?with_python3}
 %files -n python3-tdb
 %{python3_sitearch}/__pycache__/_tdb_text.cpython*.py[co]
 %{python3_sitearch}/tdb.cpython*.so
 %{python3_sitearch}/_tdb_text.py
+%endif
 
-%post -p /sbin/ldconfig
-
-%postun -p /sbin/ldconfig
-
-%post -n python3-tdb -p /sbin/ldconfig
-
-%postun -n python3-tdb -p /sbin/ldconfig
+%ldconfig_scriptlets
 
 %changelog
+* Thu Nov 25 2021 Pavel Filipenský <pfilipen@redhat.com> - 1.4.4-1
+* resolves: rhbz#2013604 - Rebase to version 1.4.4
+
 * Tue Jun 2 2020 Isaac Boukris <iboukris@redhat.com> - 1.4.3-1
 - Resolves: rhbz#1817565 - Rebase libtdb 1.4.3 for samba
 
