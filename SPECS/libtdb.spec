@@ -3,8 +3,8 @@
 %endif
 
 Name: libtdb
-Version: 1.4.3
-Release: 10%{?dist}
+Version: 1.4.4
+Release: 1%{?dist}
 Summary: The tdb library
 License: LGPLv3+
 URL: http://tdb.samba.org/
@@ -15,8 +15,7 @@ Source2: tdb.keyring
 
 # Patches
 Patch0001: 0003-wafsamba-Fix-few-SyntaxWarnings-caused-by-regular-ex.patch
-# https://gitlab.com/samba-team/samba/-/commit/252275f3a6b5d81d23ca0eb35bcb67c2d01dd807.patch
-Patch0002: libtdb-fix-memleak-on-transaction-error.patch
+Patch0002: libtdb-revert-breaking-tdb.h.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -103,6 +102,9 @@ make install DESTDIR=$RPM_BUILD_ROOT
 %ldconfig_scriptlets
 
 %changelog
+* Mon Nov 29 2021 Pavel Filipenský <pfilipen@redhat.com> - 1.4.4-1
+- resolves: rhbz#2013584 - Rebase to version 1.4.4
+
 * Mon Aug 09 2021 Mohan Boddu <mboddu@redhat.com> - 1.4.3-10
 - Rebuilt for IMA sigs, glibc 2.34, aarch64 flags
   Related: rhbz#1991688
