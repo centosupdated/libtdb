@@ -3,7 +3,7 @@
 %endif
 
 Name: libtdb
-Version: 1.4.4
+Version: 1.4.6
 Release: 1%{?dist}
 Summary: The tdb library
 License: LGPLv3+
@@ -102,6 +102,9 @@ make install DESTDIR=$RPM_BUILD_ROOT
 %ldconfig_scriptlets
 
 %changelog
+* Mon May 02 2022 Pavel Filipenský <pfilipen@redhat.com> - 1.4.6-1
+- resolves: rhbz#2077482 - Rebase to version 1.4.6
+
 * Thu Nov 25 2021 Pavel Filipenský <pfilipen@redhat.com> - 1.4.4-1
 * resolves: rhbz#2013604 - Rebase to version 1.4.4
 
